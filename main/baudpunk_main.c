@@ -42,11 +42,12 @@ void app_main(void)
 
     printf("Minimum free heap size: %" PRIu32 " bytes\n", esp_get_minimum_free_heap_size());
 
-    for (int i = 10; i >= 0; i--) {
-        printf("Restarting in %d seconds...\n", i);
-        vTaskDelay(1000 / portTICK_PERIOD_MS);
+    // Initialize TinyUSB CDC (non-blocking)
+    extern void tinyusb_cdc_init(void);
+    tinyusb_cdc_init();
+
+    // Keep running; tinyusb runs in its own task.
+    while (1) {
+        vTaskDelay(pdMS_TO_TICKS(1000));
     }
-    printf("Restarting now.\n");
-    fflush(stdout);
-    esp_restart();
 }
