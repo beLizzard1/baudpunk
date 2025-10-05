@@ -46,12 +46,9 @@ if(_existing_srces)
             # compilation is handled by the upstream tinyusb target.
             idf_component_register(INCLUDE_DIRS ${_TINYUSB_INCLUDES})
 
-            # If we provide a local usb_descriptors.c, try to add it directly
-            # into the upstream tinyusb target so the callbacks become part of
-            # libtinyusb.a and are available to the core at link time.
-            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/usb_descriptors.c")
-                target_sources(tinyusb PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/usb_descriptors.c)
-            endif()
+            # Upstream tinyusb target will provide core compilation. Do not
+            # reference any project-local descriptor sources from inside the
+            # vendored submodule (we keep all application code in `main/`).
 
             # Link the upstream tinyusb target into the component library so
             # its objects are available at final link time. This ensures the
@@ -60,16 +57,11 @@ if(_existing_srces)
             target_link_libraries(${COMPONENT_LIB} PRIVATE tinyusb)
         else()
             message(WARNING "Upstream TinyUSB added, but CMake target 'tinyusb' not found. Falling back to component sources.")
-            # Ensure any local usb_descriptors.c is compiled into the component
-            # fallback so the descriptor callbacks are always available at
-            # link time (this avoids requiring the upstream CMake to expose a
-            # modifiable 'tinyusb' target). We append the descriptor file to
-            # the list of existing core sources when present.
-            set(_fallback_srces ${_existing_srces})
-            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/usb_descriptors.c")
-                list(APPEND _fallback_srces "${CMAKE_CURRENT_SOURCE_DIR}/src/usb_descriptors.c")
-            endif()
-            idf_component_register(SRCS ${_fallback_srces} INCLUDE_DIRS ${_TINYUSB_INCLUDES})
+            # Fall back to registering curated core sources only. Application
+            # descriptor callbacks live in the `main` component (not in the
+            # vendored tinyusb tree) so we avoid referencing project files
+            # from inside the submodule.
+            idf_component_register(SRCS ${_existing_srces} INCLUDE_DIRS ${_TINYUSB_INCLUDES})
         endif()
     else()
         # When the upstream CMake isn't detected, register the curated list
@@ -77,12 +69,8 @@ if(_existing_srces)
         # present) so the application-provided tud_descriptor_* callbacks
         # are compiled into the tinyusb component and available at link
         # time to resolve references from the core device code.
-        set(_reg_srces ${_existing_srces})
-        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/usb_descriptors.c")
-            list(APPEND _reg_srces "${CMAKE_CURRENT_SOURCE_DIR}/src/usb_descriptors.c")
-        endif()
-        message(STATUS "Registering TinyUSB core sources: ${_reg_srces}")
-        idf_component_register(SRCS ${_reg_srces}
+        message(STATUS "Registering TinyUSB core sources: ${_existing_srces}")
+        idf_component_register(SRCS ${_existing_srces}
                                                  INCLUDE_DIRS ${_TINYUSB_INCLUDES})
     endif()
 else()
