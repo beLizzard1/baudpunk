@@ -14,6 +14,7 @@
 #include "usb_ncm.h"                // USB network control model initialization
 #include "modem.h"                  // Modem task management
 #include "baudpunk_banner.h"        // Banner printing function
+#include "sdkconfig.h"
 
 
 static const char *TAG = "main";    // Tag for logging
@@ -31,6 +32,9 @@ void board_init(void) {
     gpio_hold_dis(GPIO_NUM_19);
     gpio_hold_dis(GPIO_NUM_20);
 
+    
+
+
     // For example, you can set up GPIOs, peripherals, etc.
     ESP_LOGI(TAG, "Leaving Board initialization.");
 }
@@ -39,10 +43,13 @@ void app_main(void) {
     board_init(); // Initialize board-specific settings
     baudpunk_print_banner(); // Print the Baudpunk banner
 
-    // Start polling task for TinyUSB
+    // Start polling task for TinyUSB if enabled in config
+#if CONFIG_TINYUSB_ENABLED
     xTaskCreatePinnedToCore(usb_device_task, "tusb_device_task", 4096, NULL, 5, NULL, 0);
-        
     ESP_LOGI(TAG, "USB ready? %s", tud_ready() ? "Yes" : "No");
+#else
+    ESP_LOGI(TAG, "TinyUSB is disabled in sdkconfig; skipping USB task startup.");
+#endif
 
     // Initialize audio input (mic) and output (speaker)
     usb_audio_init();

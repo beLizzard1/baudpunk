@@ -38,10 +38,10 @@ extern "C" {
 #define CFG_TUSB_OS_INC_PATH  freertos/
 #endif
 
-#define traceISR_EXIT_TO_SCHEDULER()
+//#define traceISR_EXIT_TO_SCHEDULER() 
 
 // can be defined by compiler in DEBUG build
-#define CFG_TUSB_DEBUG        1
+#define CFG_TUSB_DEBUG        2
 
 // Enable Device stack
 #define CFG_TUD_ENABLED       1
