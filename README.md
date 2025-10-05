@@ -61,25 +61,37 @@ baudpunk/
 │   ├── main.c
 │   ├── baudpunk_banner.c
 │   └── baudpunk_banner.h
+├── components/
+│   ├── usb_core/        # TinyUSB stack setup and descriptors
+│   ├── usb_audio/       # USB Audio (UAC1) logic
+│   ├── usb_ncm/         # USB CDC-NCM (Ethernet) logic
+│   └── modem/           # Modem signal processing logic
+├── include/             # Shared headers (config, tusb_config.h)
 ├── managed_components/  # External dependencies (e.g., tinyusb)
+├── CMakeLists.txt
 └── README.md
 ```
 
 ---
 
+## 🚀 Quick Start
 
+> Prerequisites: ESP-IDF v5.x, ESP32-S3 board, USB-C cable
 
 ```bash
 # Clone the project
 git clone https://github.com/yourusername/baudpunk.git
 cd baudpunk
+
 # Set up ESP-IDF environment
 . $HOME/esp/esp-idf/export.sh
 idf.py set-target esp32s3
 
+# Build, flash, and monitor
 idf.py build flash monitor
 ```
 
+---
 
 ## 🔄 Planned Features
 
