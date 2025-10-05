@@ -28,5 +28,20 @@ if (TARGET ${COMPONENT_LIB})
     # Link the tinyusb and usb_descriptors libraries by file path inside a
     # linker group so the linker sees the actual archive paths and will
     # repeatedly search them to resolve symbols declared across archives.
-    target_link_libraries(${COMPONENT_LIB} PRIVATE "-Wl,--start-group" $<TARGET_FILE:tinyusb> $<TARGET_FILE:usb_descriptors> "-Wl,--end-group")
+    # Only reference $<TARGET_FILE:tinyusb> when the tinyusb CMake target
+    # actually exists; some vendored/register configurations provide the
+    # TinyUSB sources as an IDF component without creating a `tinyusb`
+    # target, in which case the generator-expression would fail during
+    # configure. When the target isn't present fall back to linking the
+    # descriptor object into the component and rely on the component
+    # dependency to provide TinyUSB objects at final link time.
+    if (TARGET tinyusb)
+        target_link_libraries(${COMPONENT_LIB} PRIVATE "-Wl,--start-group" $<TARGET_FILE:tinyusb> $<TARGET_FILE:usb_descriptors> "-Wl,--end-group")
+    else()
+        # Fallback: just ensure the descriptor object is linked into the
+        # component library. The IDF build system will handle ordering so
+        # TinyUSB objects from the `tinyusb` component (if present) are
+        # available at final link time.
+        target_link_libraries(${COMPONENT_LIB} PRIVATE $<TARGET_FILE:usb_descriptors>)
+    endif()
 endif()
