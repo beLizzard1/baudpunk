@@ -42,9 +42,9 @@ void app_main(void)
 
     printf("Minimum free heap size: %" PRIu32 " bytes\n", esp_get_minimum_free_heap_size());
 
-    // Initialize TinyUSB CDC (non-blocking)
-    extern void tinyusb_cdc_init(void);
-    tinyusb_cdc_init();
+    // Initialize the TinyUSB composite device task.
+    extern void tinyusb_baudpunk_init(void);
+    tinyusb_baudpunk_init();
 
     // Keep running; tinyusb runs in its own task.
     while (1) {

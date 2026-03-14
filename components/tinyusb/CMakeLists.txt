@@ -6,17 +6,19 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/src")
 endif()
 
 # Instead of compiling the entire vendored tree (including examples and BSP
-# files which expect board-specific headers), only register the core
-# TinyUSB source files required for a device CDC build on Espressif (esp32sx
-# port). This avoids pulling in example code that refers to missing
+# files which expect board-specific headers), only register the core TinyUSB
+# source files required for the baudpunk composite device on Espressif
+# (esp32sx port). This avoids pulling in example code that refers to missing
 # bsp/board_api.h headers.
 set(TINYUSB_SRCS
         "${CMAKE_CURRENT_SOURCE_DIR}/src/src/tusb.c"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/src/common/tusb_fifo.c"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/src/device/usbd.c"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/src/device/usbd_control.c"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/src/class/cdc/cdc_device.c"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/src/portable/espressif/esp32sx/dcd_esp32sx.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/src/class/audio/audio_device.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/src/class/hid/hid_device.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/src/class/net/ncm_device.c"
+    "${CMAKE_SOURCE_DIR}/third_party/tinyusb_overrides/src/portable/espressif/esp32sx/dcd_esp32sx.c"
 )
 
 # Only keep files that actually exist in the vendored tree and warn otherwise.
@@ -70,8 +72,12 @@ if(_existing_srces)
         # are compiled into the tinyusb component and available at link
         # time to resolve references from the core device code.
         message(STATUS "Registering TinyUSB core sources: ${_existing_srces}")
-        idf_component_register(SRCS ${_existing_srces}
-                                                 INCLUDE_DIRS ${_TINYUSB_INCLUDES})
+        idf_component_register(
+            SRCS ${_existing_srces}
+            INCLUDE_DIRS
+                ${_TINYUSB_INCLUDES}
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/lib/networking"
+        )
     endif()
 else()
     message(WARNING "No TinyUSB core sources found; falling back to include-only component registration.")
