@@ -126,6 +126,7 @@ Instead, local TinyUSB fixes are compiled from project-owned override files:
 - `third_party/tinyusb_overrides/lib/networking/dhserver.c`
 
 This keeps the TinyUSB submodule clean on disk during configure/build while still allowing local fixes.
+As of this revision, these overrides remain intentionally separate from upstream TinyUSB while we validate behavior on ESP32-S3 + UAC2/NCM.
 
 ## State Machines & Program Flow
 
@@ -147,7 +148,6 @@ flowchart TD
     K --> L[baudpunk_modem_dsp_process_i16]
     L --> M[RX voiceband filter HPF/LPF]
     M --> N{DSP phase}
-    N -- LISTEN --> O[CI tone TX 1300 Hz\nANSam detection]
     N -- LISTEN --> O[Detect CI 1300 Hz\nor timeout → CI_TX]
     N -- CI_TX --> OA[TX 1300 Hz CI\ndetect ANSam → TRAINING]
     N -- ANSAM_TX --> P[TX 2100 Hz ANSam\n15 Hz AM · 3.3 s → TRAINING]
